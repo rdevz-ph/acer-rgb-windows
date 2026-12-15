@@ -1,0 +1,5 @@
+*.exe
+acer-rgb-config.json
+acer-rgb.log
+bin/
+obj/
