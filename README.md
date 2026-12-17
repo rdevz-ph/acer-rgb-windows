@@ -99,3 +99,7 @@ This compiles `ControlCenterPatcher.exe` and `AcerLedRunner.exe` in the reposito
 5. Click **Disable Patch** at any time to stop the background runner, remove its startup entry, and restore the original unpatched file from backup.
 
 Command-line flags are also supported: `--status`, `--enable`, `--disable`, `--toggle`, and `--launch`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
