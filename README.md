@@ -43,3 +43,42 @@ This compiles `AcerRgbController.exe` using the built-in .NET Framework C# compi
 
 - WMI connection status is shown at the bottom of the window (`Connected to CLEVO_GET`).
 - Connection events and WMI errors are logged to `acer-rgb.log` in the same folder as `AcerRgbController.exe`.
+
+## Acer Control Center LED Patcher
+
+If you prefer controlling keyboard lighting from Acer Control Center instead of running `AcerRgbController.exe`, this repository also includes `ControlCenterPatcher.exe` and `AcerLedRunner.exe` (source files in `cc-patcher/`).
+
+On single-zone keyboards, Acer Control Center only shows Static and Breathe modes. The patcher copies your installed Control Center to `%LocalAppData%\AcerControlCenterMod\CC40` without modifying the Windows Store package, unlocks all LED animation tabs and the LED Speed slider, and installs `AcerLedRunner.exe` to run the animations in the background without requiring Administrator privileges.
+
+### Control Center Mode Mapping
+
+| Control Center Tab | Animation |
+|---|---|
+| Static | Hardware static color (Zone 1) |
+| Random | Smooth single-color breathe (Zone 1 color) |
+| Breathe | Rainbow breathe |
+| Cycle | Red, green, and blue cycle |
+| Wave | Smooth rainbow |
+| Dance | Ocean |
+| Tempo | Sunset |
+| Blink | Strobe (Zone 1 color) |
+
+### Build the Patcher
+
+Run the patcher build script from PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\cc-patcher\build-patcher.ps1
+```
+
+This compiles `ControlCenterPatcher.exe` and `AcerLedRunner.exe` in the repository root. Keep both files in the same folder when enabling the patch.
+
+### Use the Patcher
+
+1. Run `ControlCenterPatcher.exe`.
+2. Click **Enable Patch** to copy your installed Control Center, apply the patch, and start `AcerLedRunner.exe` in the background.
+3. Click **Launch Control Center** to open the patched copy, or click **Create Desktop Shortcut** for quick access.
+4. Pick any animation and adjust the **Brightness** and **LED Speed** sliders in the LED Keyboard tab. Animations keep running after you close Control Center and resume automatically when you sign in to Windows.
+5. Click **Disable Patch** at any time to stop the background runner, remove its startup entry, and restore the original unpatched file from backup.
+
+Command-line flags are also supported: `--status`, `--enable`, `--disable`, `--toggle`, and `--launch`.
