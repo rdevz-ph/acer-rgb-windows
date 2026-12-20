@@ -22,7 +22,7 @@ jobs:
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-      - name: Build ControlCenterPatcher and AcerLedRunner
+      - name: Build ControlCenterPatcher
         shell: powershell
         run: powershell -ExecutionPolicy Bypass -File .\cc-patcher\build-patcher.ps1
 
@@ -54,7 +54,6 @@ jobs:
           gh release create $tag `
             .\AcerRgbController.exe `
             .\ControlCenterPatcher.exe `
-            .\AcerLedRunner.exe `
             --prerelease `
             --target $env:GITHUB_SHA `
             --title "Pre-release" `
