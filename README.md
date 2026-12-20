@@ -1,10 +1,17 @@
 # Acer RGB Controller for Windows
 
+[![Download from GitHub Releases](https://img.shields.io/badge/Download-GitHub_Releases-2563EB?style=for-the-badge)](https://github.com/rdevz-ph/acer-rgb-windows/releases)
+
 Built by **rdevz-ph** for **Acer Aspire 7**.
 
 A lightweight Windows keyboard backlight controller for Clevo-based Acer laptops (such as the Acer Aspire A715-59G) that expose the `CLEVO_GET` WMI interface.
 
 Because the keyboard firmware only supports static colors and basic hardware modes, this project renders smooth RGB animations in software and sends color updates to `root\WMI:CLEVO_GET` (`SetKBLED`).
+
+> [!WARNING]
+> This is an unofficial, independent project and is not affiliated with, endorsed by, or supported by Acer, Clevo, Insyde, or any other company. All product names and trademarks belong to their respective owners.
+>
+> This software communicates directly with your laptop's keyboard backlight interface and patches a separate local copy of Acer Control Center. It is provided "as is" without any warranty. Use it at your own risk.
 
 ## Preview and Comparison
 
@@ -20,7 +27,7 @@ This repository provides two ways to run RGB keyboard animations. You only need 
 | **Needs Acer Control Center** | No | Yes (uses a local copy without changing the Windows Store package) |
 | **Administrator permission** | Required | Not required |
 | **Where you change lighting** | Standalone window or system tray icon | Inside the patched Acer Control Center |
-| **Files needed** | `AcerRgbController.exe` | `ControlCenterPatcher.exe` and `AcerLedRunner.exe` in the same folder |
+| **Files needed** | `AcerRgbController.exe` | `ControlCenterPatcher.exe` |
 | **Best for** | Users who want a single lightweight app without Acer Control Center | Users who prefer using Acer Control Center without Administrator prompts |
 
 ## Features
