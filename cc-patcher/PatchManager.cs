@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.Win32;
@@ -29,6 +30,8 @@ namespace ControlCenterPatcher
         private const string PackagesRegPath =
             @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
         private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        private const string StartupApprovedRunRegPath =
+            @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
         private const string RunnerRunValueName = "AcerControlCenterLedRunner";
 
         public string LocalCc40Dir { get; private set; }
@@ -212,18 +215,33 @@ namespace ControlCenterPatcher
 
         private void InstallAndStartRunner(Action<string> onProgress)
         {
-            string sourceRunner = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AcerLedRunner.exe");
-            if (File.Exists(sourceRunner))
+            Report(onProgress, "Installing background LED runner...");
+
+            using (Stream embedded = Assembly.GetExecutingAssembly().GetManifestResourceStream("AcerLedRunner.exe"))
             {
-                Report(onProgress, "Installing background LED runner...");
-                File.Copy(sourceRunner, LocalRunnerExe, true);
+                if (embedded != null)
+                {
+                    using (FileStream fs = File.Create(LocalRunnerExe))
+                    {
+                        embedded.CopyTo(fs);
+                    }
+                }
+                else
+                {
+                    string sourceRunner = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AcerLedRunner.exe");
+                    if (File.Exists(sourceRunner))
+                    {
+                        File.Copy(sourceRunner, LocalRunnerExe, true);
+                    }
+                    else
+                    {
+                        throw new FileNotFoundException("Embedded AcerLedRunner.exe resource was not found.");
+                    }
+                }
             }
 
-            if (File.Exists(LocalRunnerExe))
-            {
-                SetRunnerAutostart(true);
-                EnsureRunnerStarted();
-            }
+            SetRunnerAutostart(true);
+            EnsureRunnerStarted();
         }
 
         private void EnsureRunnerStarted()
@@ -242,16 +260,74 @@ namespace ControlCenterPatcher
 
         private void SetRunnerAutostart(bool enable)
         {
+            PurgeRunnerAutostartEntries();
+
+            if (!enable)
+                return;
+
             try
             {
                 using (RegistryKey runKey = Registry.CurrentUser.OpenSubKey(RunRegPath, true))
                 {
-                    if (runKey == null)
-                        return;
-                    if (enable)
+                    if (runKey != null)
                         runKey.SetValue(RunnerRunValueName, "\"" + LocalRunnerExe + "\"");
-                    else
-                        runKey.DeleteValue(RunnerRunValueName, false);
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        private static void PurgeRunnerAutostartEntries()
+        {
+            try
+            {
+                using (RegistryKey runKey = Registry.CurrentUser.OpenSubKey(RunRegPath, true))
+                using (RegistryKey approvedKey = Registry.CurrentUser.OpenSubKey(StartupApprovedRunRegPath, true))
+                {
+                    if (runKey != null)
+                    {
+                        foreach (string valueName in runKey.GetValueNames())
+                        {
+                            string data = runKey.GetValue(valueName) as string ?? string.Empty;
+                            bool matchesRunner =
+                                string.Equals(valueName, RunnerRunValueName, StringComparison.OrdinalIgnoreCase) ||
+                                valueName.IndexOf("AcerLedRunner", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                data.IndexOf("AcerLedRunner.exe", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                            if (matchesRunner)
+                            {
+                                runKey.DeleteValue(valueName, false);
+                                if (approvedKey != null)
+                                    approvedKey.DeleteValue(valueName, false);
+                            }
+                        }
+                    }
+
+                    if (approvedKey != null)
+                    {
+                        approvedKey.DeleteValue(RunnerRunValueName, false);
+                        foreach (string valueName in approvedKey.GetValueNames())
+                        {
+                            if (valueName.IndexOf("AcerLedRunner", StringComparison.OrdinalIgnoreCase) >= 0)
+                                approvedKey.DeleteValue(valueName, false);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                string startupDir = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
+                if (Directory.Exists(startupDir))
+                {
+                    foreach (string file in Directory.GetFiles(startupDir, "*AcerLedRunner*"))
+                    {
+                        try { File.Delete(file); } catch { }
+                    }
                 }
             }
             catch

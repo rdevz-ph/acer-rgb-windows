@@ -12,11 +12,10 @@ This pre-release includes two ways to run RGB keyboard animations on supported A
 
 Choose this if you want a single standalone app and do not use Acer Control Center.
 
-### 2. `ControlCenterPatcher.exe` and `AcerLedRunner.exe` (Acer Control Center Patcher)
+### 2. `ControlCenterPatcher.exe` (Acer Control Center Patcher)
 
-- Unlocks the LED animation tabs and the LED Speed slider inside a separate copy of Acer Control Center.
+- Unlocks the LED animation tabs and the LED Speed slider inside a separate copy of Acer Control Center in `%LocalAppData%\AcerControlCenterMod\CC40`.
 - Does not modify the original Windows Store package, and you can click **Disable Patch** at any time to undo it.
-- Runs `AcerLedRunner.exe` in the background to keep animations active without requiring Administrator permission.
-- Keep `ControlCenterPatcher.exe` and `AcerLedRunner.exe` in the same folder when enabling the patch.
+- Automatically extracts and starts the built-in background LED runner (`AcerLedRunner.exe`) in that folder when you click **Enable Patch**, keeping animations active without requiring Administrator permission.
 
 Choose this if you prefer controlling keyboard lighting inside Acer Control Center without Administrator prompts.

@@ -63,9 +63,9 @@ This compiles `AcerRgbController.exe` using the built-in .NET Framework C# compi
 
 ## Acer Control Center LED Patcher
 
-If you prefer controlling keyboard lighting from Acer Control Center instead of running `AcerRgbController.exe`, this repository also includes `ControlCenterPatcher.exe` and `AcerLedRunner.exe` (source files in `cc-patcher/`).
+If you prefer controlling keyboard lighting from Acer Control Center instead of running `AcerRgbController.exe`, this repository also includes `ControlCenterPatcher.exe` (source files in `cc-patcher/`).
 
-On single-zone keyboards, Acer Control Center only shows Static and Breathe modes. The patcher copies your installed Control Center to `%LocalAppData%\AcerControlCenterMod\CC40` without modifying the Windows Store package, unlocks all LED animation tabs and the LED Speed slider, and installs `AcerLedRunner.exe` to run the animations in the background without requiring Administrator privileges.
+On single-zone keyboards, Acer Control Center only shows Static and Breathe modes. The patcher copies your installed Control Center to `%LocalAppData%\AcerControlCenterMod\CC40` without modifying the Windows Store package, unlocks all LED animation tabs and the LED Speed slider, and extracts its built-in background runner (`AcerLedRunner.exe`) into that folder so animations run without requiring Administrator privileges.
 
 ### Control Center Mode Mapping
 
@@ -88,7 +88,7 @@ Run the patcher build script from PowerShell:
 powershell -ExecutionPolicy Bypass -File .\cc-patcher\build-patcher.ps1
 ```
 
-This compiles `ControlCenterPatcher.exe` and `AcerLedRunner.exe` in the repository root. Keep both files in the same folder when enabling the patch.
+This compiles a single standalone `ControlCenterPatcher.exe` (with `AcerLedRunner.exe` embedded inside it) in the repository root.
 
 ### Use the Patcher
 
