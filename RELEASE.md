@@ -19,3 +19,11 @@ Choose this if you want a single standalone app and do not use Acer Control Cent
 - Automatically extracts and starts the built-in background LED runner (`AcerLedRunner.exe`) in that folder when you click **Enable Patch**, keeping animations active without requiring Administrator permission.
 
 Choose this if you prefer controlling keyboard lighting inside Acer Control Center without Administrator prompts.
+
+> [!TIP]
+> If you find this tool helpful, you can support my work through the following platforms:
+>
+> - [GitHub Sponsors](https://github.com/sponsors/rdevz-ph)
+> - [Buy Me a Coffee](https://buymeacoffee.com/rdevzph)
+>
+> [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/romelbrosas)

@@ -107,6 +107,14 @@ This compiles a single standalone `ControlCenterPatcher.exe` (with `AcerLedRunne
 
 Command-line flags are also supported: `--status`, `--enable`, `--disable`, `--toggle`, and `--launch`.
 
+> [!TIP]
+> If you find this tool helpful, you can support my work through the following platforms:
+>
+> - [GitHub Sponsors](https://github.com/sponsors/rdevz-ph)
+> - [Buy Me a Coffee](https://buymeacoffee.com/rdevzph)
+>
+> [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/romelbrosas)
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
