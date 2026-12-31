@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version from version.txt
+        id: meta
+        shell: pwsh
+        run: |
+          $versionLine = Get-Content -Path .\version.txt | Where-Object { $_ -match '^\s*VERSION\s*=' } | Select-Object -First 1
+          if (-not $versionLine) {
+            Write-Error "VERSION entry not found in version.txt"
+            exit 1
+          }
+          $version = ($versionLine -split '=', 2)[1].Trim()
+          if (-not $version) {
+            Write-Error "VERSION in version.txt is empty"
+            exit 1
+          }
+          $tag = if ($version.StartsWith("v")) { $version } else { "v$version" }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Release version: $version (tag: $tag)"
+
+      - name: Build AcerRgbController
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\build.ps1
+
+      - name: Build ControlCenterPatcher
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\cc-patcher\build-patcher.ps1
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+
+          $ErrorActionPreference = "Continue"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Error "Release $tag already exists. Bump VERSION in version.txt before running Release."
+            exit 1
+          }
+
+          $notes = (Get-Content -Raw -Path .\RELEASE.md).TrimEnd() + "`n`n---`nBuilt from commit ``$shortSha``."
+
+          gh release create $tag `
+            .\AcerRgbController.exe `
+            .\ControlCenterPatcher.exe `
+            --target $env:GITHUB_SHA `
+            --title "$tag" `
+            --notes $notes
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -1,6 +1,6 @@
 ## Included Files
 
-This pre-release includes two ways to run RGB keyboard animations on supported Acer Aspire 7 laptops. You only need to use one of them.
+This release includes two ways to run RGB keyboard animations on supported Acer Aspire 7 laptops. You only need to use one of them.
 
 ### 1. `AcerRgbController.exe` (Standalone App)
 

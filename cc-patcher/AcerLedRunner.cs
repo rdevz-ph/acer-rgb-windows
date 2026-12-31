@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -10,10 +11,10 @@ namespace AcerLedRunner
 {
     /// <summary>
     /// Lightweight, no-admin background LED animation runner for patched Acer Control Center.
-    /// Watches InsydeDCHU AppSettings (Page 2, Offset 32) for the mode selected in Control Center:
+    /// Watches InsydeDCHU AppSettings (Page 2, Offset 32 for Mode, Offset 34 for Speed):
+    ///   0 = Random             -> Random vibrant colors (smooth transitions)
     ///   1 = Static (hardware)  -> idle
-    ///   2 = Breathe (hardware) -> idle
-    ///   0 = Random             -> BreatheRainbow
+    ///   2 = Breathe            -> BreatheRainbow
     ///   3 = Cycle              -> Cycle (R -> G -> B)
     ///   4 = Wave               -> Rainbow
     ///   5 = Dance              -> Ocean
@@ -168,7 +169,13 @@ namespace AcerLedRunner
         private readonly NotifyIcon _tray;
         private readonly ToolStripMenuItem _modeStatusItem;
         private readonly Thread _worker;
+        private readonly Random _rng = new Random();
         private volatile bool _running = true;
+
+        private int _randomStep = -1;
+        private double _randomHue = 0.0;
+        private Color _randomFrom = Color.FromArgb(0, 180, 255);
+        private Color _randomTo = Color.FromArgb(255, 0, 128);
 
         public RunnerContext()
         {
@@ -179,6 +186,8 @@ namespace AcerLedRunner
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Open Control Center", null, (s, e) => OpenControlCenter());
             menu.Items.Add("Exit Runner", null, (s, e) => ExitApp());
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(new ToolStripMenuItem(GetCopyrightText()) { Enabled = false });
 
             Icon icon = SystemIcons.Application;
             try
@@ -322,7 +331,7 @@ namespace AcerLedRunner
         {
             switch (mode)
             {
-                case 0: return "Random (Breathe Color)";
+                case 0: return "Random";
                 case 1: return "Static (Hardware)";
                 case 2: return "Breathe (Breathe Rainbow)";
                 case 3: return "Cycle";
@@ -358,16 +367,12 @@ namespace AcerLedRunner
             }
         }
 
-        private static Color ComputeFrame(int mode, double phase, Color baseColor)
+        private Color ComputeFrame(int mode, double phase, Color baseColor)
         {
             switch (mode)
             {
-                case 0: // Random -> Smooth Breathe using Static Zone 1 color
-                {
-                    double s = 0.5 - 0.5 * Math.Cos(phase * Math.PI * 0.5);
-                    double level = 0.04 + 0.96 * s;
-                    return ScaleColor(baseColor, level);
-                }
+                case 0: // Random -> Random vibrant colors with smooth transitions
+                    return ComputeRandomFrame(phase);
 
                 case 2: // Breathe -> BreatheRainbow (each breath transitions to next rainbow color)
                 {
@@ -400,6 +405,49 @@ namespace AcerLedRunner
                 default:
                     return baseColor;
             }
+        }
+
+        private Color ComputeRandomFrame(double phase)
+        {
+            double stepPos = phase / 1.4;
+            int step = (int)Math.Floor(stepPos);
+            double frac = stepPos - step;
+
+            if (step != _randomStep)
+            {
+                _randomStep = step;
+                _randomFrom = _randomTo;
+                // Pick a new hue at least 60 degrees away from the previous hue
+                _randomHue = (_randomHue + 60.0 + _rng.NextDouble() * 240.0) % 360.0;
+                _randomTo = HsvToRgb(_randomHue, 1.0, 1.0);
+            }
+
+            // Smoothly crossfade during the first 30% of each step, then hold the color
+            double blend = Math.Min(1.0, frac / 0.30);
+            return Color.FromArgb(
+                Lerp(_randomFrom.R, _randomTo.R, blend),
+                Lerp(_randomFrom.G, _randomTo.G, blend),
+                Lerp(_randomFrom.B, _randomTo.B, blend));
+        }
+
+        private static Color HsvToRgb(double hue, double saturation, double value)
+        {
+            double c = value * saturation;
+            double x = c * (1.0 - Math.Abs((hue / 60.0) % 2.0 - 1.0));
+            double m = value - c;
+            double r, g, b;
+
+            if (hue < 60.0) { r = c; g = x; b = 0; }
+            else if (hue < 120.0) { r = x; g = c; b = 0; }
+            else if (hue < 180.0) { r = 0; g = c; b = x; }
+            else if (hue < 240.0) { r = 0; g = x; b = c; }
+            else if (hue < 300.0) { r = x; g = 0; b = c; }
+            else { r = c; g = 0; b = x; }
+
+            return Color.FromArgb(
+                ClampByte((r + m) * 255.0),
+                ClampByte((g + m) * 255.0),
+                ClampByte((b + m) * 255.0));
         }
 
         private static Color SamplePalette(Color[] palette, double t)
@@ -436,6 +484,22 @@ namespace AcerLedRunner
             if (value <= 0) return 0;
             if (value >= 255) return 255;
             return (byte)Math.Round(value);
+        }
+
+        private static string GetCopyrightText()
+        {
+            try
+            {
+                var attr = Attribute.GetCustomAttribute(
+                    Assembly.GetExecutingAssembly(),
+                    typeof(AssemblyCopyrightAttribute)) as AssemblyCopyrightAttribute;
+                if (attr != null && !string.IsNullOrWhiteSpace(attr.Copyright))
+                    return attr.Copyright;
+            }
+            catch
+            {
+            }
+            return "Copyright (c) 2026 rdevz-ph";
         }
 
         private void OpenControlCenter()

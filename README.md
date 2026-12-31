@@ -79,7 +79,7 @@ On single-zone keyboards, Acer Control Center only shows Static and Breathe mode
 | Control Center Tab | Animation |
 |---|---|
 | Static | Hardware static color (Zone 1) |
-| Random | Smooth single-color breathe (Zone 1 color) |
+| Random | Random colors with smooth transitions |
 | Breathe | Rainbow breathe |
 | Cycle | Red, green, and blue cycle |
 | Wave | Smooth rainbow |
