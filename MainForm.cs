@@ -49,13 +49,13 @@ namespace AcerRgbWindows
 
             if (_wmi.Connect())
             {
-                _statusLabel.Text = "Connected to CLEVO_GET";
+                _statusLabel.Text = "Connected to " + (_wmi.BackendName ?? "keyboard controller");
                 if (_config.ManageBrightness)
                     _wmi.SetBrightness((byte)_config.Brightness);
             }
             else
             {
-                _statusLabel.Text = "WMI error: " + (_wmi.LastError ?? "Run as Administrator");
+                _statusLabel.Text = "Connection error: " + (_wmi.LastError ?? "Driver not found");
             }
 
             ApplyCurrentSettings();

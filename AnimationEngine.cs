@@ -146,7 +146,7 @@ namespace AcerRgbWindows
                         if (!lastConnected)
                         {
                             lastConnected = true;
-                            RaiseStatus("Connected to CLEVO_GET");
+                            RaiseStatus("Connected to " + (_wmi.BackendName ?? "keyboard controller"));
                         }
                     }
                     else
@@ -154,7 +154,7 @@ namespace AcerRgbWindows
                         if (lastConnected)
                         {
                             lastConnected = false;
-                            RaiseStatus("WMI error: " + (_wmi.LastError ?? "Unknown"));
+                            RaiseStatus("Connection error: " + (_wmi.LastError ?? "Unknown"));
                         }
                     }
                 }
