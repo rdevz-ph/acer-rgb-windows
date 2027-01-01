@@ -4,9 +4,9 @@
 
 Built by **rdevz-ph** for **Acer Aspire 7**.
 
-A lightweight Windows keyboard backlight controller for Clevo-based Acer laptops (such as the Acer Aspire A715-59G) that expose the `CLEVO_GET` WMI interface.
+A lightweight Windows keyboard backlight controller for Clevo-based Acer laptops (such as the Acer Aspire A715-59G).
 
-Because the keyboard firmware only supports static colors and basic hardware modes, this project renders smooth RGB animations in software and sends color updates to `root\WMI:CLEVO_GET` (`SetKBLED`).
+Because the keyboard firmware only supports static colors and basic hardware modes, this project renders smooth RGB animations in software and sends color updates using either the recommended `InsydeDCHU` driver (`InsydeDCHU.dll`, `SetDCHU_Data`) or the `CLEVO_GET` WMI interface (`root\WMI:CLEVO_GET`, `SetKBLED`).
 
 > [!WARNING]
 > This is an unofficial, independent project and is not affiliated with, endorsed by, or supported by Acer, Clevo, Insyde, or any other company. All product names and trademarks belong to their respective owners.
@@ -33,6 +33,7 @@ This repository provides two ways to run RGB keyboard animations. You only need 
 ## Features
 
 - Smooth software-rendered animations: `Rainbow`, `Breathe`, `BreatheRainbow`, `Cycle`, `Ocean`, `Sunset`, `Strobe`, `Static`, and `Off`
+- Connection method selector: **InsydeDCHU (Recommended)** or **CLEVO_GET (WMI)**, with built-in one-time `clevomof.dll` setup for systems where `CLEVO_GET` is not registered yet
 - Animation speed slider (`0.2x` to `4.0x`)
 - Base color picker and hex input (used by `Breathe`, `Strobe`, and `Static`)
 - Optional `Brightness` checkbox and slider (leave unchecked to keep using your `Fn` brightness keys)
@@ -43,7 +44,7 @@ This repository provides two ways to run RGB keyboard animations. You only need 
 ## Requirements
 
 - Windows 10 or Windows 11 (x64)
-- Administrator privileges (required by Windows to call `root\WMI:CLEVO_GET`)
+- Administrator privileges for `AcerRgbController.exe` (required for `CLEVO_GET` WMI, one-time `clevomof.dll` setup, and the boot startup task)
 - .NET Framework 4.x (built into Windows)
 
 ## Build
@@ -59,14 +60,16 @@ This compiles `AcerRgbController.exe` using the built-in .NET Framework C# compi
 ## Usage
 
 1. Run `AcerRgbController.exe` and accept the Administrator prompt.
-2. Choose an animation mode and adjust the **Animation Speed** slider.
-3. For `Breathe`, `Strobe`, or `Static`, choose a color using **Pick Color** or enter a 6-digit hex code.
-4. Click **Minimize to Tray** (or close the window) to keep it running in the background. Right-click the tray icon and click **Exit** to quit.
+2. Keep **Method** set to **InsydeDCHU (Recommended)**, or switch to **CLEVO_GET (WMI)** if needed. If `CLEVO_GET` is not registered on your system yet, accept the one-time setup prompt and restart Windows.
+3. Choose an animation mode and adjust the **Animation Speed** slider.
+4. For `Breathe`, `Strobe`, or `Static`, choose a color using **Pick Color** or enter a 6-digit hex code.
+5. Click **Minimize to Tray** (or close the window) to keep it running in the background. Right-click the tray icon and click **Exit** to quit.
 
 ## Troubleshooting
 
-- WMI connection status is shown at the bottom of the window (`Connected to CLEVO_GET`).
-- Connection events and WMI errors are logged to `acer-rgb.log` in the same folder as `AcerRgbController.exe`.
+- Connection status is shown at the bottom of the window (`Connected to InsydeDCHU` or `Connected to CLEVO_GET`).
+- If `CLEVO_GET (WMI)` shows an `Invalid class` error, accept the built-in `clevomof.dll` setup prompt and restart Windows.
+- Connection events and errors are logged to `acer-rgb.log` in the same folder as `AcerRgbController.exe`.
 
 ## Acer Control Center LED Patcher
 
