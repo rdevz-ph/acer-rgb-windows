@@ -60,11 +60,16 @@ jobs:
             exit 1
           }
 
+          $controllerExe = ".\AcerRgbController-$tag.exe"
+          $patcherExe = ".\ControlCenterPatcher-$tag.exe"
+          Move-Item -Path .\AcerRgbController.exe -Destination $controllerExe -Force
+          Move-Item -Path .\ControlCenterPatcher.exe -Destination $patcherExe -Force
+
           $notes = (Get-Content -Raw -Path .\RELEASE.md).TrimEnd() + "`n`n---`nBuilt from commit ``$shortSha``."
 
           gh release create $tag `
-            .\AcerRgbController.exe `
-            .\ControlCenterPatcher.exe `
+            $controllerExe `
+            $patcherExe `
             --target $env:GITHUB_SHA `
             --title "$tag" `
             --notes $notes

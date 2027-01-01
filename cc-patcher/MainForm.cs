@@ -227,6 +227,12 @@ namespace ControlCenterPatcher
                 return;
 
             bool disable = _currentStatus != null && _currentStatus.State == InstallState.Patched;
+            if (!disable && PatchManager.IsControllerRunning())
+            {
+                ShowControllerConflictWarning();
+                return;
+            }
+
             SetBusy(true, disable ? "Disabling patch..." : "Enabling patch...");
 
             try
@@ -258,6 +264,12 @@ namespace ControlCenterPatcher
 
         private void LaunchControlCenter()
         {
+            if (_currentStatus != null && _currentStatus.State == InstallState.Patched && PatchManager.IsControllerRunning())
+            {
+                ShowControllerConflictWarning();
+                return;
+            }
+
             try
             {
                 _manager.LaunchControlCenter();
@@ -268,6 +280,18 @@ namespace ControlCenterPatcher
                 _footerLabel.Text = "Launch failed: " + ex.Message;
                 MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void ShowControllerConflictWarning()
+        {
+            _footerLabel.Text = "Please exit Acer RGB Controller from the system tray first.";
+            MessageBox.Show(
+                this,
+                "Acer RGB Controller (AcerRgbController.exe) is currently running.\n\n" +
+                "Please exit it from the system tray before starting Acer Control Center LED Runner to avoid conflicting keyboard color updates.",
+                Text,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
 
         private void CreateShortcut()

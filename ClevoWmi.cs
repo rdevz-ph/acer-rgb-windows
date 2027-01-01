@@ -47,8 +47,14 @@ namespace AcerRgbWindows
             get { return _setDchuData != null || _clevoGet != null; }
         }
 
+        public ConnectionMethod PreferredMethod { get; set; }
         public string BackendName { get; private set; }
         public string LastError { get; private set; }
+
+        public ClevoWmi()
+        {
+            PreferredMethod = ConnectionMethod.InsydeDchu;
+        }
 
         public bool Connect()
         {
@@ -56,16 +62,21 @@ namespace AcerRgbWindows
             {
                 Disconnect();
 
-                string dchuError;
-                if (TryConnectInsydeDchu(out dchuError))
+                string err;
+                if (PreferredMethod == ConnectionMethod.ClevoWmi)
+                {
+                    if (TryConnectWmi(out err))
+                        return true;
+                    LastError = err;
+                    Log("Connect (CLEVO_GET) failed: " + LastError);
+                    return false;
+                }
+
+                if (TryConnectInsydeDchu(out err))
                     return true;
 
-                string wmiError;
-                if (TryConnectWmi(out wmiError))
-                    return true;
-
-                LastError = string.Format("InsydeDCHU: {0}; WMI: {1}", dchuError, wmiError);
-                Log("Connect failed: " + LastError);
+                LastError = err;
+                Log("Connect (InsydeDCHU) failed: " + LastError);
                 return false;
             }
         }
@@ -341,6 +352,7 @@ namespace AcerRgbWindows
                 }
 
                 BackendName = null;
+                _loggedFirstSuccess = false;
             }
         }
 

@@ -18,9 +18,16 @@ namespace AcerRgbWindows
         Off
     }
 
+    public enum ConnectionMethod
+    {
+        InsydeDchu,
+        ClevoWmi
+    }
+
     public sealed class AppConfig
     {
         public string Mode { get; set; }
+        public string Method { get; set; }
         public int SpeedPercent { get; set; }
         public int Brightness { get; set; }
         public bool ManageBrightness { get; set; }
@@ -30,6 +37,7 @@ namespace AcerRgbWindows
         public AppConfig()
         {
             Mode = RgbMode.Rainbow.ToString();
+            Method = ConnectionMethod.InsydeDchu.ToString();
             SpeedPercent = 100;
             Brightness = 255;
             ManageBrightness = false;
@@ -54,6 +62,17 @@ namespace AcerRgbWindows
                 return Enum.TryParse(Mode, true, out m) ? m : RgbMode.Rainbow;
             }
             set { Mode = value.ToString(); }
+        }
+
+        [ScriptIgnore]
+        public ConnectionMethod ParsedMethod
+        {
+            get
+            {
+                ConnectionMethod m;
+                return Enum.TryParse(Method, true, out m) ? m : ConnectionMethod.InsydeDchu;
+            }
+            set { Method = value.ToString(); }
         }
 
         [ScriptIgnore]

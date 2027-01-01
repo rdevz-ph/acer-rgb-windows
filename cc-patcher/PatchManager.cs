@@ -244,10 +244,22 @@ namespace ControlCenterPatcher
             EnsureRunnerStarted();
         }
 
+        public static bool IsControllerRunning()
+        {
+            return IsProcessRunningWithPrefix("AcerRgbController");
+        }
+
         private void EnsureRunnerStarted()
         {
             if (Process.GetProcessesByName("AcerLedRunner").Length > 0)
                 return;
+
+            if (IsControllerRunning())
+            {
+                throw new InvalidOperationException(
+                    "Acer RGB Controller (AcerRgbController.exe) is currently running. " +
+                    "Please exit it from the system tray before starting Acer Control Center LED Runner.");
+            }
 
             var psi = new ProcessStartInfo
             {
@@ -436,6 +448,21 @@ namespace ControlCenterPatcher
                 string destSubDir = Path.Combine(destDir, Path.GetFileName(subDir));
                 CopyDirectory(subDir, destSubDir);
             }
+        }
+
+        private static bool IsProcessRunningWithPrefix(string prefix)
+        {
+            foreach (Process p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (p.ProcessName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            return false;
         }
 
         private static void Report(Action<string> onProgress, string message)

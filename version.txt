@@ -1,4 +1,4 @@
-VERSION=1.0.0
+VERSION=1.0.1
 PRODUCT=Acer RGB Controller for Windows
 DESCRIPTION=Keyboard RGB backlight controller for Clevo-based Acer laptops
 PATCHER_DESCRIPTION=Acer Control Center LED animation patcher

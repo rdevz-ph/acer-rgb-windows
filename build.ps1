@@ -3,6 +3,7 @@ $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $out = Join-Path $PSScriptRoot "AcerRgbController.exe"
 $manifest = Join-Path $PSScriptRoot "app.manifest"
 $icon = Join-Path $PSScriptRoot "app.ico"
+$clevoMof = Join-Path $PSScriptRoot "assets\clevomof.dll"
 $versionFile = Join-Path $PSScriptRoot "version.txt"
 
 $meta = @{}
@@ -43,6 +44,7 @@ using System.Reflection;
         /platform:x64 `
         "/win32manifest:$manifest" `
         "/win32icon:$icon" `
+        "/resource:$clevoMof,clevomof.dll" `
         "/out:$out" `
         /reference:System.dll `
         /reference:System.Core.dll `
@@ -53,6 +55,7 @@ using System.Reflection;
         $asmInfoTmp `
         (Join-Path $PSScriptRoot "Program.cs") `
         (Join-Path $PSScriptRoot "ClevoWmi.cs") `
+        (Join-Path $PSScriptRoot "ClevoMofInstaller.cs") `
         (Join-Path $PSScriptRoot "AppConfig.cs") `
         (Join-Path $PSScriptRoot "StartupManager.cs") `
         (Join-Path $PSScriptRoot "AnimationEngine.cs") `

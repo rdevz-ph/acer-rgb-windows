@@ -19,6 +19,7 @@ namespace AcerRgbWindows
 
         private Panel _previewBar;
         private ComboBox _modeCombo;
+        private ComboBox _methodCombo;
         private TrackBar _speedSlider;
         private Label _speedValueLabel;
         private CheckBox _brightnessCheck;
@@ -38,6 +39,7 @@ namespace AcerRgbWindows
         {
             _config = AppConfig.Load();
             _wmi = new ClevoWmi();
+            _wmi.PreferredMethod = _config.ParsedMethod;
             _engine = new AnimationEngine(_wmi);
 
             InitializeWindow();
@@ -47,9 +49,19 @@ namespace AcerRgbWindows
             _engine.FrameRendered += OnFrameRendered;
             _engine.StatusChanged += OnStatusChanged;
 
+            ReconnectBackend();
+
+            ApplyCurrentSettings();
+            _engine.Start();
+        }
+
+        private void ReconnectBackend()
+        {
+            _wmi.PreferredMethod = _config.ParsedMethod;
             if (_wmi.Connect())
             {
                 _statusLabel.Text = "Connected to " + (_wmi.BackendName ?? "keyboard controller");
+                _wmi.SetCustomMode();
                 if (_config.ManageBrightness)
                     _wmi.SetBrightness((byte)_config.Brightness);
             }
@@ -57,9 +69,6 @@ namespace AcerRgbWindows
             {
                 _statusLabel.Text = "Connection error: " + (_wmi.LastError ?? "Driver not found");
             }
-
-            ApplyCurrentSettings();
-            _engine.Start();
         }
 
         private void InitializeWindow()
@@ -68,7 +77,7 @@ namespace AcerRgbWindows
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(430, 405);
+            ClientSize = new Size(430, 448);
             BackColor = Color.FromArgb(24, 24, 27);
             ForeColor = Color.FromArgb(240, 240, 245);
             Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
@@ -212,6 +221,25 @@ namespace AcerRgbWindows
             Controls.Add(_brightnessSlider);
 
             y += 48;
+            AddLabel("Method", 20, y);
+            _methodCombo = new ComboBox
+            {
+                Location = new Point(160, y - 3),
+                Size = new Size(250, 26),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = Color.FromArgb(39, 39, 42),
+                ForeColor = ForeColor,
+                FlatStyle = FlatStyle.Flat
+            };
+            _methodCombo.Items.AddRange(new object[]
+            {
+                "InsydeDCHU (Recommended)",
+                "CLEVO_GET (WMI)"
+            });
+            _methodCombo.SelectedIndexChanged += (s, e) => OnMethodChanged();
+            Controls.Add(_methodCombo);
+
+            y += 44;
             _startMinimizedCheck = new CheckBox
             {
                 Location = new Point(20, y),
@@ -247,7 +275,7 @@ namespace AcerRgbWindows
 
             _statusLabel = new Label
             {
-                Location = new Point(20, 350),
+                Location = new Point(20, 393),
                 Size = new Size(390, 22),
                 ForeColor = Color.FromArgb(161, 161, 170),
                 Text = "Initializing..."
@@ -256,7 +284,7 @@ namespace AcerRgbWindows
 
             var creditLabel = new Label
             {
-                Location = new Point(20, 374),
+                Location = new Point(20, 417),
                 Size = new Size(390, 20),
                 ForeColor = Color.FromArgb(113, 113, 122),
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
@@ -318,6 +346,8 @@ namespace AcerRgbWindows
             if (_modeCombo.SelectedIndex < 0)
                 _modeCombo.SelectedIndex = 0;
 
+            _methodCombo.SelectedIndex = (_config.ParsedMethod == ConnectionMethod.ClevoWmi) ? 1 : 0;
+
             _speedSlider.Value = Math.Max(_speedSlider.Minimum, Math.Min(_speedSlider.Maximum, _config.SpeedPercent));
             _speedValueLabel.Text = (_speedSlider.Value / 100.0).ToString("0.0") + "x";
 
@@ -351,6 +381,83 @@ namespace AcerRgbWindows
                     ? "Enabled start on Windows boot"
                     : "Disabled start on Windows boot";
             }
+        }
+
+        private void OnMethodChanged()
+        {
+            if (_updatingUi)
+                return;
+
+            ConnectionMethod selected = (_methodCombo.SelectedIndex == 1)
+                ? ConnectionMethod.ClevoWmi
+                : ConnectionMethod.InsydeDchu;
+
+            _config.ParsedMethod = selected;
+            _config.Save();
+
+            ReconnectBackend();
+
+            if (selected == ConnectionMethod.ClevoWmi && !_wmi.IsConnected)
+            {
+                if (ClevoMofInstaller.IsInstalled())
+                {
+                    _statusLabel.Text = "clevomof.dll installed. Restart Windows to use CLEVO_GET.";
+                    MessageBox.Show(
+                        this,
+                        "clevomof.dll is already registered in Windows WMI.\n\nPlease restart Windows for CLEVO_GET (WMI) to become available, or switch back to InsydeDCHU (Recommended).",
+                        "Restart Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+                else
+                {
+                    DialogResult choice = MessageBox.Show(
+                        this,
+                        "CLEVO_GET (WMI) is not registered on this system yet.\n\n" +
+                        "Run one-time setup to install clevomof.dll and register it with Windows WMI?\n" +
+                        "(A Windows restart is required afterward.)",
+                        "CLEVO_GET One-Time Setup",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (choice == DialogResult.Yes)
+                    {
+                        string installErr;
+                        if (ClevoMofInstaller.TryInstall(out installErr))
+                        {
+                            _statusLabel.Text = "clevomof.dll installed. Restart Windows to use CLEVO_GET.";
+                            MessageBox.Show(
+                                this,
+                                "clevomof.dll was installed to:\n" + ClevoMofInstaller.InstallPath + "\n\n" +
+                                "Please restart Windows for CLEVO_GET (WMI) to take effect.",
+                                "Setup Complete",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+                        }
+                        else
+                        {
+                            _statusLabel.Text = "clevomof.dll setup failed: " + (installErr ?? "Unknown error");
+                            MessageBox.Show(
+                                this,
+                                "Failed to install clevomof.dll:\n" + (installErr ?? "Unknown error"),
+                                "Setup Failed",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+                        }
+                    }
+                    else
+                    {
+                        _updatingUi = true;
+                        _methodCombo.SelectedIndex = 0;
+                        _updatingUi = false;
+                        _config.ParsedMethod = ConnectionMethod.InsydeDchu;
+                        _config.Save();
+                        ReconnectBackend();
+                    }
+                }
+            }
+
+            ApplyCurrentSettings();
         }
 
         private void OnSettingChanged()

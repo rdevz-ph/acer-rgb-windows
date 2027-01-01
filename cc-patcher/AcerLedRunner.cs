@@ -35,10 +35,36 @@ namespace AcerLedRunner
                 if (!createdNew)
                     return;
 
+                if (IsProcessRunningWithPrefix("AcerRgbController"))
+                {
+                    MessageBox.Show(
+                        "Acer RGB Controller (AcerRgbController.exe) is currently running.\n\n" +
+                        "Please exit Acer RGB Controller from the system tray before starting Acer Control Center LED Runner to avoid conflicting keyboard color updates.",
+                        "Acer Control Center LED Runner",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Application.Run(new RunnerContext());
             }
+        }
+
+        private static bool IsProcessRunningWithPrefix(string prefix)
+        {
+            foreach (Process p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (p.ProcessName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            return false;
         }
     }
 

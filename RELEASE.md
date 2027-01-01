@@ -1,3 +1,9 @@
+## What's Changed
+
+- Added a **Method** dropdown in `AcerRgbController.exe` to switch between **InsydeDCHU (Recommended)** and **CLEVO_GET (WMI)**, with the chosen method saved in `acer-rgb-config.json`.
+- Embedded `clevomof.dll` in `AcerRgbController.exe` with a one-time setup prompt when selecting **CLEVO_GET (WMI)**, fixing the `Invalid class` WMI error on systems where `CLEVO_GET` is not registered yet (requires a Windows restart).
+- Added startup conflict checks in `AcerRgbController.exe`, `AcerLedRunner.exe`, and `ControlCenterPatcher.exe` to prevent both lighting apps from running at the same time.
+
 ## Included Files
 
 This release includes two ways to run RGB keyboard animations on supported Acer Aspire 7 laptops. You only need to use one of them.
