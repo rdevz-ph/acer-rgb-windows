@@ -11,6 +11,8 @@ Because the keyboard firmware only supports static colors and basic hardware mod
 > [!WARNING]
 > This is an unofficial, independent project and is not affiliated with, endorsed by, or supported by Acer, Clevo, Insyde, or any other company. All product names and trademarks belong to their respective owners.
 >
+> All release `.exe` files are built automatically from this repository's source code through [GitHub Actions](https://github.com/rdevz-ph/acer-rgb-windows/actions). No executables are manually built or distributed outside of the workflow, and nothing hidden or suspicious is embedded in them.
+>
 > This software communicates directly with your laptop's keyboard backlight interface and patches a separate local copy of Acer Control Center. It is provided "as is" without any warranty. Use it at your own risk.
 
 ## Preview and Comparison

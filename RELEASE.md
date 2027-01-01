@@ -11,6 +11,7 @@ This release includes two ways to run RGB keyboard animations on supported Acer 
 ### 1. `AcerRgbController.exe` (Standalone App)
 
 - Runs on its own without Acer Control Center.
+- Supports both **InsydeDCHU (Recommended)** and **CLEVO_GET (WMI)** connection methods, with built-in one-time `clevomof.dll` setup for `CLEVO_GET`.
 - Lets you pick animation modes, adjust animation speed, choose a custom color, and optionally control brightness.
 - Minimizes to the system tray for quick mode switching.
 - Requires Administrator permission to run.
