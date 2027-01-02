@@ -24,6 +24,7 @@ Choose this if you want a single standalone app and do not use Acer Control Cent
 - Unlocks the LED animation tabs and the LED Speed slider inside a separate copy of Acer Control Center in `%LocalAppData%\AcerControlCenterMod\CC40`.
 - Does not modify the original Windows Store package, and you can click **Disable Patch** at any time to undo it.
 - Automatically extracts and starts the built-in background LED runner (`AcerLedRunner.exe`) in that folder when you click **Enable Patch**, keeping animations active without requiring Administrator permission.
+- If `ControlCenterPatcher.exe` reports that your Control Center version is not supported, install [Acer Care Center / Control Center 7.039 (2025/08/12)](https://global-download.acer.com/GDFiles/Application/Application/Application_Acer_7.039_W11x64_A.zip?acerid=638905897436960498&Step1=&Step2=&Step3=ASPIRE%20A715-59G&OS=ALL&LC=en&BC=ACER&SC=AAP_5) and update it through the Microsoft Store if prompted, or use `AcerRgbController.exe` instead.
 
 Choose this if you prefer controlling keyboard lighting inside Acer Control Center without Administrator prompts.
 

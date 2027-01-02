@@ -79,6 +79,9 @@ If you prefer controlling keyboard lighting from Acer Control Center instead of 
 
 On single-zone keyboards, Acer Control Center only shows Static and Breathe modes. The patcher copies your installed Control Center to `%LocalAppData%\AcerControlCenterMod\CC40` without modifying the Windows Store package, unlocks all LED animation tabs and the LED Speed slider, and extracts its built-in background runner (`AcerLedRunner.exe`) into that folder so animations run without requiring Administrator privileges.
 
+> [!NOTE]
+> If the patcher reports that your Control Center version is not supported, install [Acer Care Center / Control Center 7.039 (2025/08/12)](https://global-download.acer.com/GDFiles/Application/Application/Application_Acer_7.039_W11x64_A.zip?acerid=638905897436960498&Step1=&Step2=&Step3=ASPIRE%20A715-59G&OS=ALL&LC=en&BC=ACER&SC=AAP_5) and update it through the Microsoft Store if prompted, or use `AcerRgbController.exe` instead.
+
 ### Control Center Mode Mapping
 
 | Control Center Tab | Animation |
